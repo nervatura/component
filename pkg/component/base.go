@@ -95,10 +95,10 @@ const (
 	HeaderReselect = "HX-Reselect"
 	// Allows you to trigger client-side events
 	HeaderTrigger = "HX-Trigger"
-	// Allows you to trigger client-side events after the settle step
-	HeaderTriggerAfterSettle = "HX-Trigger-After-Settle"
-	// Allows you to trigger client-side events after the swap step
-	HeaderTriggerAfterSwap = "HX-Trigger-After-Swap"
+	// Deprecated: htmx 4 only supports the HX-Trigger header.
+	HeaderTriggerAfterSettle = HeaderTrigger
+	// Deprecated: htmx 4 only supports the HX-Trigger header.
+	HeaderTriggerAfterSwap = HeaderTrigger
 )
 
 // Component Theme values
@@ -126,7 +126,7 @@ var Indicator []string = []string{IndicatorNone, IndicatorSpinner}
 // [ResponseEvent] Header map keys
 var Header []string = []string{
 	HeaderLocation, HeaderPushUrl, HeaderRedirect, HeaderRefresh, HeaderReplaceUrl, HeaderReswap,
-	HeaderRetarget, HeaderReselect, HeaderTrigger, HeaderTriggerAfterSettle, HeaderTriggerAfterSwap}
+	HeaderRetarget, HeaderReselect, HeaderTrigger}
 
 // Generic server-side component type. All components must implement these functions.
 type ClientComponent interface {

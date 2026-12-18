@@ -2,6 +2,7 @@ package component
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	ut "github.com/nervatura/component/pkg/util"
@@ -54,6 +55,38 @@ func TestApplication_Render(t *testing.T) {
 				return
 			}
 		})
+	}
+}
+
+func TestApplication_RenderHtmxRequestHeaders(t *testing.T) {
+	html, err := (&Application{}).Render()
+	if err != nil {
+		t.Fatalf("Application.Render() error = %v", err)
+	}
+
+	for _, value := range []string{
+		`hx-headers:inherited='js:{"HX-Trigger":this.getAttribute("id") || "","HX-Trigger-Name":this.getAttribute("name") || "","HX-Target":ctx.target.getAttribute("id") || ""}'`,
+	} {
+		if !strings.Contains(string(html), value) {
+			t.Errorf("Application.Render() does not contain %q", value)
+		}
+	}
+}
+
+func TestApplication_RenderHtmxHeaders(t *testing.T) {
+	html, err := (&Application{Header: ut.SM{
+		"X-Custom":        "Custom ' value",
+		"HX-Trigger":      "static-trigger",
+		"HX-Trigger-Name": "static-name",
+		"HX-Target":       "static-target",
+	}}).Render()
+	if err != nil {
+		t.Fatalf("Application.Render() error = %v", err)
+	}
+
+	value := `hx-headers:inherited='js:{"HX-Trigger":this.getAttribute("id") || "","HX-Trigger-Name":this.getAttribute("name") || "","HX-Target":ctx.target.getAttribute("id") || "","X-Custom":"Custom \u0027 value"}'`
+	if !strings.Contains(string(html), value) {
+		t.Errorf("Application.Render() does not contain %q", value)
 	}
 }
 

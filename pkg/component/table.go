@@ -1409,8 +1409,8 @@ func (tbl *Table) Render() (html template.HTML, err error) {
 	{{ if .AddItem }}<div class="cell" style="width: 20px;" >{{ tableComponent "btn_add" }}</div>{{ end }}
 	</div>{{ end }}</div>{{ end }}
 	<div class="table-wrap" >{{ if $.Editable }}<form id="{{ .Id }}" name="table_form" 
-	{{ if ne $.EventURL "" }} hx-post="{{ $.EventURL }}" hx-target="{{ $.Target }}" {{ if ne $.Sync "none" }} hx-sync="{{ $.Sync }}"{{ end }} hx-swap="{{ $.Swap }}"{{ end }}
-	{{ if ne $.Indicator "none" }} hx-indicator="#{{ $.Indicator }}"{{ end }} >{{ end }}<table class="ui-table"
+	{{ if ne $.EventURL "" }} hx-post="{{ $.EventURL }}" hx-target:inherited="{{ $.Target }}" {{ if ne $.Sync "none" }} hx-sync:inherited="{{ $.Sync }}"{{ end }} hx-swap:inherited="{{ $.Swap }}"{{ end }}
+	{{ if ne $.Indicator "none" }} hx-indicator:inherited="#{{ $.Indicator }}"{{ end }} >{{ end }}<table class="ui-table"
 	{{ if styleMap }} style="{{ range $key, $value := .Style }}{{ $key }}:{{ $value }};{{ end }}"{{ end }}>
 	{{ if not $.HideHeader }}<thead><tr>{{ range $icol, $col := cols }}
 	<th id="{{ colID $col }}" name="header_cell" 

@@ -8,6 +8,6 @@ import "embed"
 var Static embed.FS
 
 var JSLibs []string = []string{
-	"https://unpkg.com/htmx.org@2.0.2",
-	"https://unpkg.com/htmx-ext-remove-me@2.0.0/remove-me.js",
+	"https://cdn.jsdelivr.net/npm/htmx.org@4.0.2",
+	"/static/js/remove-me.js",
 }

@@ -248,14 +248,17 @@ func (app *Application) Render() (html template.HTML, err error) {
 		},
 	}
 	headerKeys := func() string {
-		values := []string{}
+		headers := make(ut.SM, len(app.Header))
 		for key, value := range app.Header {
-			values = append(values, fmt.Sprintf(`"%s":"%s"`, key, value))
+			if key != "HX-Trigger" && key != "HX-Trigger-Name" && key != "HX-Target" {
+				headers[key] = value
+			}
 		}
-		if len(values) > 0 {
-			return fmt.Sprintf(`hx-headers='{%s}'`, strings.Join(values, `,`))
+		value := `"HX-Trigger":this.getAttribute("id") || "","HX-Trigger-Name":this.getAttribute("name") || "","HX-Target":ctx.target.getAttribute("id") || ""`
+		if encoded, err := ut.ConvertToByte(headers); err == nil && len(encoded) > 2 {
+			value += "," + string(encoded[1:len(encoded)-1])
 		}
-		return ""
+		return `hx-headers:inherited='js:{` + strings.ReplaceAll(value, "'", `\u0027`) + `}'`
 	}
 	tpl := fmt.Sprintf(`<!DOCTYPE html>
 	<html lang="en">
@@ -273,7 +276,7 @@ func (app *Application) Render() (html template.HTML, err error) {
 		<body>
 		<div id="{{ .Id }}" theme="{{ .Theme }}" 
 		{{ if styleMap }} style="{{ range $key, $value := .Style }}{{ $key }}:{{ $value }};{{ end }}"{{ end }} 
-		hx-ext="remove-me" %s {{ if ne .ComponentSync "none" }} hx-sync="{{ .ComponentSync }}"{{ end }} class="{{ customClass }}">
+		%s {{ if ne .ComponentSync "none" }} hx-sync:inherited="{{ .ComponentSync }}"{{ end }} class="{{ customClass }}">
 		<div id="toast-msg"></div><div>{{ spinner }}</div>
 		{{ main }}
 		</div>

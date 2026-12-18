@@ -183,6 +183,27 @@ func (app *App) HomeRoute(w http.ResponseWriter, r *http.Request) {
 	app.respondMessage(w, html, err)
 }
 
+func (app *App) getEvent(te ct.TriggerEvent, sessionID string, dataSave bool) (evt ct.ResponseEvent, demo *Demo, err error) {
+	if mem, found := app.memSession[sessionID]; found {
+		evt = mem.OnRequest(te)
+		if evt.Trigger == mem {
+			mem.RequestMap = map[string]ct.ClientComponent{}
+			mem.InitDemoMap()
+		}
+	} else if dataSave {
+		if err = app.loadSession(sessionID, &demo); err == nil {
+			demo.DemoMap = cloneDemoMap()
+			demo.RequestMap = map[string]ct.ClientComponent{}
+			demo.InitDemoMap()
+			_, err = demo.Render()
+			if err == nil {
+				evt = demo.OnRequest(te)
+			}
+		}
+	}
+	return evt, demo, err
+}
+
 // Receive the component event request.
 // Loads the Demo component based on the X-Session-Token identifier.
 func (app *App) AppEvent(w http.ResponseWriter, r *http.Request) {
@@ -231,19 +252,7 @@ func (app *App) AppEvent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err == nil {
-		if mem, found := app.memSession[sessionID]; found {
-			evt = mem.OnRequest(te)
-		} else if dataSave {
-			if err = app.loadSession(sessionID, &demo); err == nil {
-				demo.DemoMap = DemoMap
-				demo.RequestMap = map[string]ct.ClientComponent{}
-				demo.InitDemoMap()
-				_, err = demo.Render()
-				if err == nil {
-					evt = demo.OnRequest(te)
-				}
-			}
-		}
+		evt, demo, err = app.getEvent(te, sessionID, dataSave)
 		for key, value := range evt.Header {
 			w.Header().Set(key, value)
 		}

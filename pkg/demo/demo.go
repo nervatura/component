@@ -113,6 +113,17 @@ var testIcoMap map[string][]string = map[string][]string{
 	ViewSizeCentered: {ViewSizeFull, "Desktop"}, ViewSizeFull: {ViewSizeCentered, "Mobile"},
 }
 
+func cloneDemoMap() map[string][]DemoView {
+	demoMap := make(map[string][]DemoView, len(DemoMap))
+	for group, views := range DemoMap {
+		demoMap[group] = append([]DemoView(nil), views...)
+		for index := range demoMap[group] {
+			demoMap[group][index].Session = nil
+		}
+	}
+	return demoMap
+}
+
 // Creates and loads a new demo application with component example data
 func NewDemo(eventURL, title string) *Demo {
 	sto := &Demo{
@@ -123,7 +134,7 @@ func NewDemo(eventURL, title string) *Demo {
 			RequestMap:   map[string]ct.ClientComponent{},
 		},
 		Title:   title,
-		DemoMap: DemoMap,
+		DemoMap: cloneDemoMap(),
 	}
 	sto.InitDemoMap()
 	return sto

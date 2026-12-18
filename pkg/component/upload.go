@@ -171,7 +171,7 @@ func (upl *Upload) Render() (html template.HTML, err error) {
 	  {{ uploadComponent "submit" }}
 		</div></div>
 		<div class="row full"><div id="{{ .Id }}_progress_cell" class="hide">
-	  <progress id="{{ .Id }}_progress" value="0" max="100"></progress>
+	  <progress id="{{ .Id }}_progress" max="100"></progress>
 		</div></div>
 	</div>
 	</form>
@@ -190,20 +190,13 @@ func (upl *Upload) Render() (html template.HTML, err error) {
 			htmx.find('#{{ .Id }}_submit_cell').className = 'hide';
 		}
   });
-  htmx.on('#{{ .Id }}', 'htmx:xhr:progress', function(evt) {
-		//console.log('Here ' + evt.detail.loaded/evt.detail.total * 100)
-    htmx.find('#{{ .Id }}_progress').setAttribute('value', evt.detail.loaded/evt.detail.total * 100)
-  });
-	htmx.on('#{{ .Id }}', 'htmx:xhr:loadstart', function(evt) {
+	htmx.on('#{{ .Id }}', 'htmx:before:request', function() {
 		htmx.find('#{{ .Id }}_progress_cell').className = 'cell';
   });
-	htmx.on('#{{ .Id }}', 'htmx:xhr:abort', function(evt) {
-		htmx.find('#{{ .Id }}_progress_cell').className = 'hide';
-  });
-	htmx.on('#{{ .Id }}', 'htmx:xhr:loadend', function(evt) {
+	htmx.on('#{{ .Id }}', 'htmx:finally:request', function() {
 		htmx.find('#{{ .Id }}_progress_cell').className = 'hide';
 		htmx.find('#{{ .Id }}_submit_cell').className = 'hide';
-		htmx.find('#{{ .Id }}_input').setAttribute('value', null);
+		htmx.find('#{{ .Id }}_input').value = '';
 		htmx.find('#{{ .Id }}_label').textContent = '{{ .Placeholder }}';
   });
   </script>`

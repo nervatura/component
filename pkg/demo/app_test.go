@@ -16,6 +16,7 @@ import (
 	"strings"
 	"testing"
 
+	ct "github.com/nervatura/component/pkg/component"
 	_ "github.com/nervatura/component/test/sqltest"
 )
 
@@ -292,6 +293,72 @@ func TestApp_AppEvent(t *testing.T) {
 			tt.args.r.Header.Set("Content-Type", tt.content)
 			app.AppEvent(tt.args.w, tt.args.r)
 		})
+	}
+}
+
+func TestApp_AppEventMemoryRootRebuild(t *testing.T) {
+	const token = "MemorySession"
+	sessionID := base64.StdEncoding.EncodeToString([]byte(token))
+	demo := NewDemo("/event", "demo")
+	if _, err := demo.Render(); err != nil {
+		t.Fatalf("Demo.Render() error = %v", err)
+	}
+	demo.RequestMap["stale"] = &ct.Button{}
+
+	app := &App{memSession: map[string]*Demo{sessionID: demo}}
+	request := httptest.NewRequest("POST", "/event", nil)
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request.Header.Set("X-Session-Token", token)
+	request.Header.Set("HX-Trigger", demo.Id+"_theme")
+	request.Header.Set("HX-Trigger-Name", "theme")
+	response := httptest.NewRecorder()
+
+	app.AppEvent(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("AppEvent() status = %d", response.Code)
+	}
+	if len(demo.RequestMap) == 0 {
+		t.Fatal("AppEvent() did not rebuild the memory request map")
+	}
+
+	if _, found := demo.RequestMap["stale"]; found {
+		t.Fatal("AppEvent() retained a request ID from the previous component tree")
+	}
+}
+
+func TestDemoSessionsUseIndependentComponentMaps(t *testing.T) {
+	first := NewDemo("/event", "first")
+	firstHTML, err := first.Render()
+	if err != nil {
+		t.Fatalf("first Demo.Render() error = %v", err)
+	}
+	firstComponents := len(first.RequestMap)
+
+	second := NewDemo("/event", "second")
+	if _, err = second.Render(); err != nil {
+		t.Fatalf("second Demo.Render() error = %v", err)
+	}
+	if _, err = first.Render(); err != nil {
+		t.Fatalf("first rerender error = %v", err)
+	}
+
+	if len(first.RequestMap) == 0 || firstComponents == 0 {
+		t.Fatal("expected rendered request components")
+	}
+	if string(firstHTML) == "" {
+		t.Fatal("expected first HTML")
+	}
+	for group, views := range first.DemoMap {
+		for index := range views {
+			for _, item := range second.DemoMap[group][index].Session {
+				for id := range first.RequestMap {
+					if id == item.Component.GetProperty("id") {
+						t.Fatalf("first request map contains second session component %q", id)
+					}
+				}
+			}
+		}
 	}
 }
 

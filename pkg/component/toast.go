@@ -145,7 +145,7 @@ func (tst *Toast) Render() (html template.HTML, err error) {
 		},
 	}
 	tpl := `<div id="{{ .Id }}" name="{{ .Name }}" type="{{ .Type }}" 
-	 class="toast {{ customClass }}" onclick="htmx.remove(htmx.find('#{{ .Id }}'))"
+	 class="toast {{ customClass }}" onclick="this.remove()"
 	{{ if gt .Timeout 0 }} remove-me="{{ .Timeout }}s"{{ end }}
 	{{ if styleMap }} style="{{ range $key, $value := .Style }}{{ $key }}:{{ $value }};{{ end }}"{{ end }}
 	><span class="toast-icon">{{ toastComponent "icon" }}</span>
